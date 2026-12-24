@@ -1,0 +1,40 @@
+{
+  "name": "dsh-subagent-manager",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Subagent manager with global model tiers, reasoning effort, usage and cost tracking, budgets, presets and one-click upgrades.",
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "scripts": {
+    "test": "node --test test/smoke.mjs test/i18n.mjs",
+    "ui:test": "node test/ui.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

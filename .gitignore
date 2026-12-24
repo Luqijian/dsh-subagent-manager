@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+
+# 由 test/ui.mjs 从插件根目录复制而来
+/test/harness/client.js
+
+# 离屏验收产物（npm run ui:test 重新生成）
+/test/harness/shots/
+
+.DS_Store
+Thumbs.db
+*.log

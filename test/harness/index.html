@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>subagent-manager harness</title>
+<link rel="stylesheet" href="theme/base.css">
+<link rel="stylesheet" href="theme/design-platform.css">
+<link rel="stylesheet" href="theme/corner-shape.css">
+<link rel="stylesheet" href="theme/focus.css">
+<link rel="stylesheet" href="theme/gradient-shadow-text.css">
+<link rel="stylesheet" href="theme/scrollbar.css">
+<link rel="stylesheet" href="theme/brand-font.css">
+<style>
+  /* Same stack the Harness shell applies to :root. */
+  :root { color-scheme: light dark; font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif); }
+  /* 这台机器没有 Segoe UI / PingFang：600 字重下 `·`（U+00B7）会回退到缺该字形的粗体，
+     渲染成方框。前置本机存在的 Noto Sans 让拉丁粗体有字形；缺该字体的机器会自然跳过。 */
+  body { font-family: 'Noto Sans', var(--dsw-font-family); }
+  html, body { margin: 0; height: 100%; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .fake-messages { flex: 1; padding: 24px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px; }
+  .fake-composer { display: flex; flex-direction: column; gap: 8px; margin: 0 12px 12px; padding: 10px 12px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
+  .fake-input { height: 44px; color: var(--dsw-alias-label-secondary); font-size: 13px; }
+  .fake-composerBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .fake-left { display: flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+  .fake-right { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; }
+  #slot { display: contents; }
+  #result { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="fake-messages">（对话内容区域——仅用于占位）</div>
+  <div class="fake-composer">
+    <div class="fake-input">给 Agent 发送消息…</div>
+    <div class="fake-composerBar">
+      <div class="fake-left">⊕ 自动审查 ▾</div>
+      <div class="fake-right"><span id="slot"></span><span>GLM-5.4 · ZCode ▾</span><span>⏎</span></div>
+    </div>
+  </div>
+</div>
+<pre id="result"></pre>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get('theme') === 'dark' || params.get('dark') === '1') document.body.setAttribute('data-ds-dark-theme', '');
+  if (params.get('lang') === 'en') document.documentElement.lang = 'en';
+  window.__harnessErrors = [];
+  window.addEventListener('error', (event) => { window.__harnessErrors.push(String(event.message || event.error || event)) });
+  window.addEventListener('unhandledrejection', (event) => { window.__harnessErrors.push('unhandledrejection: ' + String((event.reason && event.reason.stack) || event.reason)) });
+  let mod = null;
+  window.__ModuleLoader__ = { load(m) { mod = m } };
+</script>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="client.js"></script>
+<script src="harness.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Subagent manager",
+    "description": "Subagent manager: choose a session's subagent model pool with tiers and reasoning effort, track usage and cost, set budgets and presets, and switch or upgrade existing subagents. A sidebar entry and a settings section host the global tiers, new-session default, presets and model prices.",
+    "detail": "docs/DETAIL.md"
+  }
+}
