@@ -343,6 +343,25 @@ P2/P3 再加：`child/interrupt`、`child/prompt`、`child/resume`（升一档�
 
 **真机核对（2026-12-24 11:40–11:43，X11 截图 + xdotool）**：窗口 50855940；侧边栏入口在工作区列表下方，点击后主区切换为插件面板，档位映射 / 新会话默认 / 方案 / 单价四段均渲染；设置页分区列表出现「子智能体管理器」（4 个模型已勾选为重度），滚动后方案、默认策略与单价区块正常。未逐项点击写入后重启复核，持久化由 `tables.settings.global` 落盘与离屏 harness 断言覆盖。
 
+## 14. README 开源化与 GitHub 发布
+
+2026-12-24 11:56 用户要求「优化一下 README，使之美观大方，像一个成熟的开源项目，要有截图和图标。然后提交推送到 git@github.com:Luqijian/dsh-subagent-manager.git」。
+
+**README**（183 行）：
+- 居中头部：`icon.svg` 76×76 + 中文标题 + 一句话定位（模型分档 / 模型池 / 用量计费 / 预算治理）。
+- 5 枚 shields.io 静态徽章：version 1.2.0、DSH `^0.3.0-rc.2`、MIT、host tests 50/50、UI assertions 718（不引入 CI 依赖）。
+- 锚点目录行：功能 / 界面预览 / 安装启用 / RPC 契约 / 实现原理 / 开发与测试 / 已知限制。
+- 界面预览为 2×3 `<table>`：`pool`、`children`、`usage`、`settings`、`dark`、`narrow`，每张 420 宽并配一行说明。
+- 正文含安装启用（profile `cordis.patch.yml` + 重载）、13 个 RPC 方法表、实现原理（含 ASCII 数据流）、`npm test` / `npm run ui:test` 命令、文件清单、已知限制、MIT 许可。
+
+**截图资产**：`convert test/harness/shots/<src>.png -trim +repage docs/screenshots/<dst>.png`，映射 `01-pool-default`→`pool`、`10-children-default`→`children`、`07-usage-prices-filled`→`usage`、`50-settings-zh`→`settings`、`41-children-dark`→`dark`、`narrow-pool`→`narrow`；均为 876×720（`narrow` 360×720），合计约 492 KB。harness 原始截图（3.5 MB、48 张）不入库。
+
+**字体缺陷排查**：截图中 `·`（U+00B7）在 600 字重渲染为方框。`fc-match` 显示本机无 Segoe UI / PingFang SC，600 字重回退到缺该字形的粗体面；canvas ink 探针与 9 种分隔符 × 400/600 对照确认与插件样式无关。修复仅落在 harness：`test/harness/index.html` 的 `body` 规则前置 `'Noto Sans'`，缺该字体的机器自然回退。修复后 `ui:test` 复跑 48 张截图、718 断言通过。
+
+**仓库**：`git init`（原目录非仓库）、分支 `master`→`main`、身份 `Qijian Lu <lqj2493886314@outlook.com>`；新增 `LICENSE`（MIT, Copyright (c) 2026 Qijian Lu）与 `.gitignore`（`node_modules/`、`package-lock.json`、`/test/harness/client.js`、`/test/harness/shots/`、`.DS_Store`、`Thumbs.db`、`*.log`）。首次提交 `7cf1d6e feat: 侧边栏与全局设置页 + README 开源化`（40 文件），`git remote add origin git@github.com:Luqijian/dsh-subagent-manager.git` 后 `git push -u origin main` 成功，`git ls-remote --heads origin` 与本地 HEAD 同为 `7cf1d6e`。
+
+**回归**：`npm test` 50/50；`npm run ui:test` 718 断言、48 张截图；README 内 7 个图片引用逐一核对存在。
+
 ## 附：参考资料
 
 - rdk-docs 知识库（`search_knowledge` 可搜）：
