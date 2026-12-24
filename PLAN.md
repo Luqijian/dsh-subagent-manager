@@ -362,6 +362,28 @@ P2/P3 再加：`child/interrupt`、`child/prompt`、`child/resume`（升一档�
 
 **回归**：`npm test` 50/50；`npm run ui:test` 718 断言、48 张截图；README 内 7 个图片引用逐一核对存在。
 
+## 15. 上架 dsh-market（awesome-dsh-plugin PR）
+
+2026-12-24 12:20 用户问「如何让这个插件上架 dsh-market」；12:53 补充「我刚安装了 gh cli，你帮我发布吧」。
+
+**机制**：dsh-market（`dshmarket` 1.88.4）本身不收条目，它每晚同步精选仓库 `awesome-dsh-plugin/awesome-dsh-plugin` 的 `data/plugins/*.yml`（17144 个）。上架 = 向上游提一个只加单文件的 PR。
+
+**仓库侧资产**：
+- `assets/icon-180.png`（180×180、8 位、5652 B）：由 `rsvg-convert -w 180 -h 180 -o /tmp/icon_rsvg.png icon.svg` + `convert -depth 8 -strip` 生成。
+- `screenshots.json`：`pool`、`children`、`usage`、`settings`、`dark` 五张相对路径。
+- 两者随 `b5e46bd` 推送；raw 地址 200，本地与 raw md5 一致。
+
+**图标坑**：`convert -background none icon.svg`（ImageMagick 内置 SVG 渲染器）忽略 `<g fill="#fff">` 继承，给三个白色节点加了黑描边（64×64 下 286 个暗像素）。显式写 `stroke="none"` 或用 `rsvg-convert` 都能消除；最终改用后者，判定标准为「alpha>40 且 rgb 和 <180 的像素数 = 0」，现为 0（`c93e4fc`）。
+
+**提交**：`gh repo fork awesome-dsh-plugin/awesome-dsh-plugin --clone=false` → `/tmp/awesome-dsh-plugin` 稀疏克隆（`--depth 1 --filter=blob:none --sparse`，`sparse-checkout set data/plugins`，`.git` 18 M）→ 分支 `add-dsh-subagent-manager` → 新增 `data/plugins/Luqijian__dsh-subagent-manager.yml`（`category: model`，en/zh 描述加引号，icon 指 raw main 的 `assets/icon-180.png`）→ 推送 → PR [#26052](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26052)。
+
+**检查**：
+- `check`（PR Check）2 分 39 秒通过。
+- `Submission gate` 失败，唯一原因「repository is 0.8 days old (needs 1)」——门禁按 UTC 创建时间（2026-12-23T09:35:07Z）算天，解除点 2026-12-24T09:35Z 即北京时间 17:35，届时自动重算转绿；官方说明明确「无需重提交、推送或 close/reopen」。
+- 结论全文在 `gh api repos/awesome-dsh-plugin/awesome-dsh-plugin/check-runs/<id> -q '.output.summary'`，`annotations` 为空。
+
+**方法沉淀**：rdk-docs `docs/method/20261224-dsh-market-awesome-dsh-plugin-yaml-pr-su-33fea5.md`。
+
 ## 附：参考资料
 
 - rdk-docs 知识库（`search_knowledge` 可搜）：
