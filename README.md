@@ -6,7 +6,7 @@
 
 **dsh-subagent-manager** — 为 DeepSeek Harness（DSH）的子智能体提供模型分档、模型池、用量计费与预算治理。
 
-[![version](https://img.shields.io/badge/version-1.2.0-247bbf?style=flat-square)](package.json)
+[![version](https://img.shields.io/npm/v/dsh-subagent-manager?style=flat-square)](package.json)
 [![engine](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-5b6ee1?style=flat-square)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 [![host tests](https://img.shields.io/badge/host%20tests-50%2F50-2ea44f?style=flat-square)](#开发与测试)
@@ -96,6 +96,16 @@
 - 界面只用 `--dsw-*` 主题令牌，支持暗色主题、窄屏（360px）与中英文（`messages.zh/en` key 一一对齐）。
 
 ## 安装 / 启用
+
+npm（推荐，新包发布后 24 小时内建议带版本号）：
+
+```text
+npm install -g dsh-subagent-manager
+# 或在 DSH 会话里：
+plugin_manager  action=install_bundle  target=dsh-subagent-manager@1.2.0
+```
+
+从源码目录安装：
 
 ```text
 plugin_manager  action=install_bundle  target=/path/to/dsh_subagent_manager

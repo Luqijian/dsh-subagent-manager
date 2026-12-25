@@ -379,8 +379,19 @@ P2/P3 再加：`child/interrupt`、`child/prompt`、`child/resume`（升一档�
 
 **检查**：
 - `check`（PR Check）2 分 39 秒通过。
-- `Submission gate` 失败，唯一原因「repository is 0.8 days old (needs 1)」——门禁按 UTC 创建时间（2026-12-23T09:35:07Z）算天，解除点 2026-12-24T09:35Z 即北京时间 17:35，届时自动重算转绿；官方说明明确「无需重提交、推送或 close/reopen」。
+- `Submission gate` 失败，唯一原因「repository is 0.8 days old (needs 1)」——门禁按 UTC 创建时间（2026-12-23T09:35:07Z）算天，年龄线 2026-12-24T09:35Z（北京 17:35）已过；但失败结论不会到点自动重算，见下「门禁重跑机制」。官方说明明确「无需重提交、推送或 close/reopen」。
 - 结论全文在 `gh api repos/awesome-dsh-plugin/awesome-dsh-plugin/check-runs/<id> -q '.output.summary'`，`annotations` 为空。
+- **最终结果（2026-12-25 09:25 北京时间）：两条 check 全绿。** 推送空提交 `1b9b9afb` 后新 `check` 2 分 28 秒 pass（run 51700892704 / job 159821758545），`pr-gate.yml` 随即重跑，`Submission gate` pass（check-run 159823704072，`completed_at 2026-12-25T01:25:17Z`），summary 原文「All 1 submitted entry passes: `dsh.bundle` declared, repo old enough, enough commits.」。PR 现为 `mergeStateStatus: CLEAN` / `mergeable: MERGEABLE` / `state: OPEN` / 无标签 / `reviewDecision` 空 —— 只剩维护者人工合并，我不自行 merge。
+
+**门禁重跑机制（2026-12-24 17:45 查清，纠正此前「到点自动转绿」的判断）**：
+
+- `Submission gate` 由 `.github/workflows/pr-gate.yml` 以 `workflow_run`（'PR check' completed）触发，跑 `scripts/check-submission.mjs`；`check-submission.mjs` 关键行：`const MIN_AGE_DAYS = 1`、`const ageDays = (Date.now() - new Date(meta.body.created_at).getTime()) / 86400000`，仅当 `ageDays < MIN_AGE_DAYS` 才追加该条 problem。commit 数下限已于 2026-09-03 移除（原 `MIN_COMMITS = 10` 取消）。
+- 重扫由 `regate.yml`（Re-check gated submissions，cron `19 */6 * * *`，`MAX_RERUNS` 20）负责。其 `aged` 规则原文：`gate?.conclusion === 'failure' && /days old|commit\(s\)/.test(gate.output?.summary ?? '') && (!ranAt || Date.now() - ranAt >= 24 * 3600 * 1000)` —— **以失败结论的 `completed_at` 起算 24 h 冷却**，到龄不触发，冷却满且关键词命中才用 `actions.reRunWorkflow` 重放 PR check。
+- 本轮失败结论 `completed_at = 2026-12-24T05:01:57Z` → 最早可重跑 `2026-12-25T05:01:57Z`（北京 13:01）；下一次 cron 是 `06:19Z`（北京 14:19），届时仓库已 2 天，必然通过。
+- 我的权限：`gh api repos/awesome-dsh-plugin/awesome-dsh-plugin -q '.permissions'` = `{admin:false, maintain:false, pull:true, push:false, triage:false}`，`gh run rerun 51513417282` 报 `run 51513417282 cannot be rerun; Must have admin rights to Repository.` → 无法手动重跑，也无法自行 merge。
+- 12-24 17:45 当时的处置：按 `contributing.md:230`「You do not need to push an empty commit to re-trigger anything.」不推送、不 close/reopen；定时任务 `schedule-59c868b4-cb8e-43d7-8a95-37b402cd1920` 于 17:40 复查（PR 仍 OPEN / MERGEABLE / UNSTABLE）。
+- **12-25 09:20 改推空提交 `1b9b9afb`，立刻生效**：`pull_request` 事件重新触发 `check`，`check` 完成又经 `workflow_run` 带动 `pr-gate.yml`，新门禁在仓库 1.97 天时判定 pass。所以两条路都通——等 `regate.yml` 冷却满（北京 13:01 之后首个 cron 14:19）会自动重跑，推空提交则是马上拿到新结论；`contributing.md` 那句是「你不必推」，不是「推了没用」。
+- 推空提交的代价：只多一条无改动的 commit（未 force-push、未 close/reopen），会写进 PR 历史。若分支已与 `main` 冲突（`gate` 列显示 `—`），推提交无效，只能等维护者 rebase。
 
 **方法沉淀**：rdk-docs `docs/method/20261224-dsh-market-awesome-dsh-plugin-yaml-pr-su-33fea5.md`。
 
