@@ -1,9 +1,25 @@
 {
   "name": "dsh-subagent-manager",
   "version": "1.2.0",
-  "private": true,
   "type": "module",
   "description": "Subagent manager with global model tiers, reasoning effort, usage and cost tracking, budgets, presets and one-click upgrades.",
+  "license": "MIT",
+  "author": "Qijian Lu <lqj2493886314@outlook.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Luqijian/dsh-subagent-manager.git"
+  },
+  "homepage": "https://github.com/Luqijian/dsh-subagent-manager#readme",
+  "bugs": {
+    "url": "https://github.com/Luqijian/dsh-subagent-manager/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "subagent",
+    "model-pool",
+    "deepseek"
+  ],
   "engines": {
     "dsh": "^0.3.0-rc.2"
   },
