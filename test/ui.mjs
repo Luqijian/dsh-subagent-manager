@@ -5,6 +5,7 @@
 // to test/harness/shots/. No dependencies beyond a local google-chrome binary.
 import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -12,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
 const harnessDir = join(here, 'harness')
 const shotsDir = join(harnessDir, 'shots')
-const profile = '/tmp/dshq/chrome-profile'
+const profile = join(tmpdir(), 'dshq', 'chrome-profile')
 const CHROME = process.env.CHROME || 'google-chrome'
 const SIZE = '900x760'
 const origin = 'file://' + join(harnessDir, 'index.html')
@@ -20,7 +21,7 @@ const sleep = (ms) => new Promise((done) => { setTimeout(done, ms) })
 
 copyFileSync(join(root, 'client.js'), join(harnessDir, 'client.js'))
 mkdirSync(shotsDir, { recursive: true })
-mkdirSync('/tmp/dshq', { recursive: true })
+mkdirSync(join(tmpdir(), 'dshq'), { recursive: true })
 
 let passed = 0
 const failures = []
@@ -66,7 +67,7 @@ function run(query, shot) {
 
 /** True 360px viewport via CDP device metrics (headless Chrome clamps --window-size to >= 500px). */
 async function runNarrow(query, shot) {
-  const dir = `/tmp/dshq/cdp-${process.pid}-${Date.now()}`
+  const dir = join(tmpdir(), 'dshq', `cdp-${process.pid}-${Date.now()}`)
   const browser = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank',
   ], { stdio: 'ignore' })
