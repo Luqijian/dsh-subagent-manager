@@ -511,6 +511,16 @@ test('exports: name is subagent-manager and inject is exactly the four v1 servic
   assert.deepEqual(inject, ['subagents', 'agents', 'modelController', 'connection'])
 })
 
+test('rpc channel: registers through inject(["connection", "webServer"]) for DSH >= 0.3.0-rc.5', async (t) => {
+  const h = await harness(t)
+  assert.ok(
+    h.calls.inject.some((deps) => deps.includes('connection') && deps.includes('webServer')),
+    `channel must register inside an inject of connection + webServer: ${JSON.stringify(h.calls.inject)}`,
+  )
+  const result = await h.call('pool/get', { sessionId: '__channel_inject__' })
+  assert.equal(result.ok, true, 'channel handler must be reachable through the inject scope')
+})
+
 test('v1 behavior: pool/set filters invalid, duplicate, unroutable routes and unsupported efforts', async (t) => {
   const h = await harness(t)
   const policy = await setPolicy(h, [

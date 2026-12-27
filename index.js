@@ -1255,8 +1255,12 @@ export function apply(ctx) {
   }
 
   // ------------------------------------------------------------------ channel --
-  ctx.effect(() => {
-    const dispose = ctx.connection.rpc.handle(CHANNEL, async (method, payload, signal, peer) => {
+  // DSH >= 0.3.0-rc.5 resolves RPC channels only when `webServer` is in scope,
+  // so the channel registers inside an inject of both (same pattern as
+  // dsh-mnemon). Older hosts without `ctx.inject` keep the plain handle.
+  const registerChannel = (connection) => {
+    if (connection === undefined || typeof connection.rpc?.handle !== 'function') return () => {}
+    const dispose = connection.rpc.handle(CHANNEL, async (method, payload, signal, peer) => {
       if (peer?.principal?.kind !== 'owner') {
         return { ok: false, error: { code: 'subagent-manager/forbidden', message: 'Only the local owner may manage the subagent manager.', details: {} } }
       }
@@ -1433,7 +1437,12 @@ export function apply(ctx) {
       }
     })
     return () => { void dispose() }
-  })
+  }
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['connection', 'webServer'], (scope) => { registerChannel(scope?.connection) })
+  } else {
+    registerChannel(ctx.connection)
+  }
 
   // Prompt context is registered after the store so prompt builds see loaded policies.
   registerPromptContext()
