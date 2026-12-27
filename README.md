@@ -7,9 +7,9 @@
 **dsh-subagent-manager** — 为 DeepSeek Harness（DSH）的子智能体提供模型分档、模型池、用量计费与预算治理。
 
 [![version](https://img.shields.io/npm/v/dsh-subagent-manager?style=flat-square)](package.json)
-[![engine](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-5b6ee1?style=flat-square)](package.json)
+[![engine](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B%20%C2%B7%200.4.x-5b6ee1?style=flat-square)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
-[![host tests](https://img.shields.io/badge/host%20tests-50%2F50-2ea44f?style=flat-square)](#开发与测试)
+[![host tests](https://img.shields.io/badge/host%20tests-51%2F51-2ea44f?style=flat-square)](#开发与测试)
 [![ui assertions](https://img.shields.io/badge/UI%20assertions-718-2ea44f?style=flat-square)](#开发与测试)
 
 [功能](#功能) · [界面](#界面预览) · [安装](#安装--启用) · [RPC](#rpc-契约) · [实现原理](#实现原理) · [开发与测试](#开发与测试) · [已知限制](#已知限制)
@@ -156,7 +156,7 @@ subagent/end ──▶ usage 落盘 ──▶ autoUpgrade（可选）
 ## 开发与测试
 
 ```bash
-npm test          # node --test test/smoke.mjs test/i18n.mjs —— 50 项（宿主 49 + i18n 1）
+npm test          # node --test test/smoke.mjs test/i18n.mjs —— 51 项（宿主 50 + i18n 1）
 npm run ui:test   # node test/ui.mjs —— 无头 Chrome 离屏 harness，718 项断言，48 张截图（浏览器名非 google-chrome 时用 CHROME=<路径> 指定，如 Windows 的 chrome.exe）
 ```
 
@@ -167,7 +167,7 @@ npm run ui:test   # node test/ui.mjs —— 无头 Chrome 离屏 harness，718 �
 ## 文件
 
 ```text
-package.json            包清单（engines.dsh ^0.3.0-rc.2，版本 1.3.0，scripts test / ui:test）
+package.json            包清单（engines.dsh ^0.3.0-rc.2 || ^0.4.0-rc.1，版本 1.3.1，scripts test / ui:test）
 cordis.patch.yml        装载补丁（id: subagent-manager）
 index.js                宿主侧：startActivation 包装、RPC、存储、用量与预算
 client.js               浏览器侧：四个插槽的 React 组件与样式
