@@ -1,6 +1,6 @@
 {
   "name": "dsh-subagent-manager",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "Subagent manager with global model tiers, reasoning effort, usage and cost tracking, budgets, presets and one-click upgrades.",
   "license": "MIT",
