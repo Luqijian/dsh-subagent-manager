@@ -1,6 +1,6 @@
-# 插件 RPC 契约（v2 / 插件 1.2.0）
+# 插件 RPC 契约（v2 / 插件 1.3.0）
 
-宿主侧 `index.js` 通过 `ctx.connection.rpc.handle('/subagent-manager', handler)` 暴露以下方法；浏览器侧 `client.js` 经 `connection.rpc.call('/subagent-manager', method, payload, signal)` 调用。
+宿主侧 `index.js` 在 `ctx.inject(['connection', 'webServer'], …)` 作用域内注册 `connection.rpc.handle('/subagent-manager', handler)`（DSH ≥ 0.3.0-rc.5：RPC 通道仅在 `webServer` 处于作用域内时可解析，旧版宿主同样成立）暴露以下方法；浏览器侧 `client.js` 经 `connection.rpc.call('/subagent-manager', method, payload, signal)` 调用。
 信封统一为 `{ ok: true, value }` 或 `{ ok: false, error: { code, message, details } }`；只有 `peer.principal.kind === 'owner'` 可调用，其余一律返回 `forbidden`。
 
 ## 1. 数据结构

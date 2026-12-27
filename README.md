@@ -102,7 +102,7 @@ npm（推荐，新包发布后 24 小时内建议带版本号）：
 ```text
 npm install -g dsh-subagent-manager
 # 或在 DSH 会话里：
-plugin_manager  action=install_bundle  target=dsh-subagent-manager@1.2.0
+plugin_manager  action=install_bundle  target=dsh-subagent-manager@1.3.0
 ```
 
 从源码目录安装：
@@ -142,7 +142,7 @@ plugin_manager action=set_plugin target=include:subagent-manager enabled:true
 
 ## 实现原理
 
-- **宿主侧 `index.js`**：包装 `ctx.subagents.startActivation`（`ctx.effect` 管理，停用自动还原）；`ctx.storage` 的 KV 设施存 `sessions` / `settings` / `usage` 三张表（unit 名沿用历史值 `subagent_model_pool`，这样插件改名为 `dsh-subagent-manager` 后原有会话记录、设置与用量仍可读取；必须匹配后端 `UNIT_NAME_RE = /^[a-z][a-z0-9_]*$/`，不能带连字符）；`ctx.connection.rpc.handle('/subagent-manager', …)`；`ctx.systemPrompt.context(...)` 注册提示上下文；监听 `subagent/end` 落盘用量并做自动升档。钩子内部任何失败都回退原样透传（预算 `block` 例外）。
+- **宿主侧 `index.js`**：包装 `ctx.subagents.startActivation`（`ctx.effect` 管理，停用自动还原）；`ctx.storage` 的 KV 设施存 `sessions` / `settings` / `usage` 三张表（unit 名沿用历史值 `subagent_model_pool`，这样插件改名为 `dsh-subagent-manager` 后原有会话记录、设置与用量仍可读取；必须匹配后端 `UNIT_NAME_RE = /^[a-z][a-z0-9_]*$/`，不能带连字符）；在 `ctx.inject(['connection', 'webServer'], …)` 作用域内注册 `connection.rpc.handle('/subagent-manager', …)`（DSH ≥ 0.3.0-rc.5 要求 `webServer` 处于作用域内，旧版宿主同样成立）；`ctx.systemPrompt.context(...)` 注册提示上下文；监听 `subagent/end` 落盘用量并做自动升档。钩子内部任何失败都回退原样透传（预算 `block` 例外）。
 - **浏览器侧 `client.js`**：注册到四个插槽——`conversation.input.right`（输入区按钮，三页签面板：模型池 / 子智能体 / 用量）、`main` + `sidebar.panellist`（侧边栏「子智能体」面板，key/id 均为 `subagent-manager`）、`settings.section`（设置页「子智能体」区块）；全局设置页复用同一 `GlobalSettings` 组件（`embedded` 区分独立面板与设置区块），数据来自 `catalog` / `price/get` / `settings/get`，写入 `settings/set` 与 `price/set`；复用投影 `agentTeam`、`subagentCatalog`、`modelSelection`；乐观保存，失败回退到上次宿主确认值。
 
 ```text
@@ -157,7 +157,7 @@ subagent/end ──▶ usage 落盘 ──▶ autoUpgrade（可选）
 
 ```bash
 npm test          # node --test test/smoke.mjs test/i18n.mjs —— 50 项（宿主 49 + i18n 1）
-npm run ui:test   # node test/ui.mjs —— 无头 Chrome 离屏 harness，718 项断言，48 张截图
+npm run ui:test   # node test/ui.mjs —— 无头 Chrome 离屏 harness，718 项断言，48 张截图（浏览器名非 google-chrome 时用 CHROME=<路径> 指定，如 Windows 的 chrome.exe）
 ```
 
 - `test/smoke.mjs`：假 `ctx` 驱动真实 `index.js`，覆盖 v1 行为、迁移、分配、提示上下文、用量计费、P2 全部新方法与全局分档（跨会话生效、重启保留、旧数据迁移）。
@@ -167,7 +167,7 @@ npm run ui:test   # node test/ui.mjs —— 无头 Chrome 离屏 harness，718 �
 ## 文件
 
 ```text
-package.json            包清单（engines.dsh ^0.3.0-rc.2，版本 1.2.0，scripts test / ui:test）
+package.json            包清单（engines.dsh ^0.3.0-rc.2，版本 1.3.0，scripts test / ui:test）
 cordis.patch.yml        装载补丁（id: subagent-manager）
 index.js                宿主侧：startActivation 包装、RPC、存储、用量与预算
 client.js               浏览器侧：四个插槽的 React 组件与样式
