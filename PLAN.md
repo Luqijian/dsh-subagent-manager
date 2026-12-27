@@ -393,6 +393,8 @@ P2/P3 再加：`child/interrupt`、`child/prompt`、`child/resume`（升一档�
 - **12-25 09:20 改推空提交 `1b9b9afb`，立刻生效**：`pull_request` 事件重新触发 `check`，`check` 完成又经 `workflow_run` 带动 `pr-gate.yml`，新门禁在仓库 1.97 天时判定 pass。所以两条路都通——等 `regate.yml` 冷却满（北京 13:01 之后首个 cron 14:19）会自动重跑，推空提交则是马上拿到新结论；`contributing.md` 那句是「你不必推」，不是「推了没用」。
 - 推空提交的代价：只多一条无改动的 commit（未 force-push、未 close/reopen），会写进 PR 历史。若分支已与 `main` 冲突（`gate` 列显示 `—`），推提交无效，只能等维护者 rebase。
 
+**最终状态（2026-12-27 19:25 北京时间核验）**：PR [#26052](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26052) 已于 2026-12-25T16:29:18Z 被维护者合并（merge_commit `ba7ccdd`）。线上 registry `awesome-dsh-plugin.com/plugins.json`（updated 2026-12-26，共 17665 条）在 `plugins[5714]` 收录 `dsh-subagent-manager`：`npm` 名一致、install 命令 `dsh plugin --profile web add dsh-subagent-manager`、图标与 5 张截图均指向 raw main；详情页 `awesome-dsh-plugin.com/p/Luqijian/dsh-subagent-manager/` HTTP 200。registry 条目不锁版本（安装时取 npm latest），1.3.0 发布后无需再改 yml。
+
 **方法沉淀**：rdk-docs `docs/method/20261224-dsh-market-awesome-dsh-plugin-yaml-pr-su-33fea5.md`。
 
 ## 附：参考资料
